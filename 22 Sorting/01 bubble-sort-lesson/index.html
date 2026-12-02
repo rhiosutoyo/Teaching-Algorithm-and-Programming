@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COMP6047001 - Bubble Sort Interactive Visualizer</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 860px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .course-header {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-left: 5px solid #2563eb;
+      border-radius: 8px;
+      padding: 0.9rem 1.15rem;
+      margin-bottom: 1.25rem;
+    }
+    .course-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.5rem;
+      font-size: 0.92rem;
+      color: #475569;
+      margin-bottom: 0.4rem;
+    }
+    .course-meta strong {
+      color: #0f172a;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      color: #0f172a;
+    }
+    .controls, .input-row, .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+      align-items: center;
+    }
+    .preset-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #475569;
+      margin-right: 0.25rem;
+    }
+    button, input {
+      padding: 0.5rem 0.85rem;
+      font-size: 0.95rem;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+    }
+    button {
+      background: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { background: #1d4ed8; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.secondary {
+      background: #fff;
+      color: #0f172a;
+      border-color: #cbd5e1;
+    }
+    button.secondary:hover:not(:disabled) { background: #f1f5f9; }
+    button.best-case {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #6ee7b7;
+    }
+    button.best-case:hover { background: #d1fae5; }
+    button.worst-case {
+      background: #fef2f2;
+      color: #991b1b;
+      border-color: #fca5a5;
+    }
+    button.worst-case:hover { background: #fee2e2; }
+    .bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 260px;
+      padding: 1rem;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+    .bar {
+      flex: 1;
+      background: #94a3b8;
+      border-radius: 6px 6px 0 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding-top: 6px;
+      color: #fff;
+      font-weight: 700;
+      transition: height 0.15s ease, background-color 0.15s ease;
+    }
+    .bar.comparing { background: #f59e0b; }
+    .bar.swapping { background: #ef4444; }
+    .bar.sorted { background: #10b981; }
+    .status {
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      background: #e0f2fe;
+      border-left: 4px solid #0284c7;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+    .stats {
+      margin-top: 0.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      font-size: 0.95rem;
+      color: #334155;
+    }
+  </style>
+</head>
+<body>
+  <header class="course-header">
+    <h1>Bubble Sort Interactive Lesson</h1>
+    <br>
+    <div class="course-meta">
+      <span><strong>Subject:</strong> COMP6047001 - Algorithm and Programming</span>
+      <span><strong>Lecturer:</strong> Dr. Rhio Sutoyo, S.Kom., M.Sc.</span>
+    </div>
+  </header>
+
+  <div class="input-row">
+    <input id="customInput" type="text" placeholder="e.g. 45, 12, 88, 23, 9" style="flex: 1; min-width: 200px;" />
+    <button class="secondary" onclick="loadCustomArray()">Load Numbers</button>
+    <button class="secondary" onclick="randomArray()">Randomize</button>
+  </div>
+
+  <div class="preset-row">
+    <span class="preset-label">Classroom Presets:</span>
+    <button class="best-case" onclick="loadPreset('best')">Best Case (Already Sorted)</button>
+    <button class="worst-case" onclick="loadPreset('worst')">Worst Case (Reverse Sorted)</button>
+  </div>
+
+  <div class="controls">
+    <button id="stepBtn" onclick="stepSort()">Next Step</button>
+    <button id="autoBtn" onclick="toggleAuto()">Auto Play</button>
+    <button class="secondary" onclick="resetSort()">Reset Pass</button>
+    <label style="margin-left: auto;">
+      Speed (ms):
+      <input id="speedInput" type="number" value="400" min="100" max="2000" step="100" style="width: 80px;" />
+    </label>
+  </div>
+
+  <div id="bars" class="bars"></div>
+
+  <div id="status" class="status">Click "Next Step" to compare the first pair of elements.</div>
+
+  <div class="stats">
+    <span>Array Size (n): <strong id="sizeCount">6</strong></span>
+    <span>Pass: <strong id="passCount">0</strong></span>
+    <span>Comparisons: <strong id="compCount">0</strong></span>
+    <span>Swaps: <strong id="swapCount">0</strong></span>
+  </div>
+  <div class="footersss">
+    <br>
+    <span><strong>University:</strong> Bina Nusantara University</span>
+  </div>
+
+  <script>
+    let initialArr = [45, 12, 88, 23, 9, 54];
+    let arr = [...initialArr];
+    let i = 0; // current pass index from end
+    let j = 0; // current left index in comparison
+    let phase = 'compare'; // 'compare' | 'swap' | 'done'
+    let comparisons = 0;
+    let swaps = 0;
+    let timer = null;
+
+    function maxVal() {
+      return Math.max(...arr, 10);
+    }
+
+    function render(highlight = {}) {
+      const barsEl = document.getElementById('bars');
+      barsEl.innerHTML = '';
+      const top = maxVal();
+      const sortedFrom = arr.length - i;
+
+      arr.forEach((val, idx) => {
+        const bar = document.createElement('div');
+        bar.className = 'bar';
+        bar.style.height = `${Math.max(28, Math.round((val / top) * 210))}px`;
+        bar.textContent = val;
+
+        if (phase === 'done' || idx >= sortedFrom) {
+          bar.classList.add('sorted');
+        } else if (highlight.swap && (idx === j || idx === j + 1)) {
+          bar.classList.add('swapping');
+        } else if (highlight.compare && (idx === j || idx === j + 1)) {
+          bar.classList.add('comparing');
+        }
+        barsEl.appendChild(bar);
+      });
+
+      document.getElementById('sizeCount').textContent = arr.length;
+      document.getElementById('passCount').textContent = Math.min(i + 1, arr.length);
+      document.getElementById('compCount').textContent = comparisons;
+      document.getElementById('swapCount').textContent = swaps;
+    }
+
+    function setStatus(msg) {
+      document.getElementById('status').textContent = msg;
+    }
+
+    function stepSort() {
+      if (phase === 'done') return;
+
+      if (i >= arr.length - 1) {
+        phase = 'done';
+        stopAuto();
+        render();
+        setStatus(`Sorting complete in ${comparisons} comparisons and ${swaps} swaps.`);
+        document.getElementById('stepBtn').disabled = true;
+        return;
+      }
+
+      if (phase === 'compare') {
+        comparisons++;
+        render({ compare: true });
+        if (arr[j] > arr[j + 1]) {
+          setStatus(`Pass ${i + 1}: Comparing ${arr[j]} and ${arr[j + 1]} → ${arr[j]} > ${arr[j + 1]}, so they need to swap.`);
+          phase = 'swap';
+        } else {
+          setStatus(`Pass ${i + 1}: Comparing ${arr[j]} and ${arr[j + 1]} → already in order, no swap needed.`);
+          advancePointer();
+        }
+      } else if (phase === 'swap') {
+        [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+        swaps++;
+        render({ swap: true });
+        setStatus(`Pass ${i + 1}: Swapped ${arr[j + 1]} and ${arr[j]}.`);
+        phase = 'compare';
+        advancePointer();
+      }
+    }
+
+    function advancePointer() {
+      j++;
+      if (j >= arr.length - 1 - i) {
+        j = 0;
+        i++;
+        if (i >= arr.length - 1) {
+          phase = 'done';
+          stopAuto();
+          render();
+          setStatus(`Sorting complete in ${comparisons} comparisons and ${swaps} swaps.`);
+          document.getElementById('stepBtn').disabled = true;
+        }
+      }
+    }
+
+    function stopAuto() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+        document.getElementById('autoBtn').textContent = 'Auto Play';
+      }
+    }
+
+    function toggleAuto() {
+      if (timer) {
+        stopAuto();
+        return;
+      }
+      const delay = Math.max(100, Number(document.getElementById('speedInput').value) || 400);
+      document.getElementById('autoBtn').textContent = 'Pause';
+      timer = setInterval(() => {
+        if (phase === 'done') {
+          stopAuto();
+        } else {
+          stepSort();
+        }
+      }, delay);
+    }
+
+    function resetSort(customMessage) {
+      stopAuto();
+      arr = [...initialArr];
+      i = 0;
+      j = 0;
+      phase = 'compare';
+      comparisons = 0;
+      swaps = 0;
+      document.getElementById('stepBtn').disabled = false;
+      render();
+      setStatus(customMessage || 'Reset to starting array. Click "Next Step" to begin.');
+    }
+
+    function loadPreset(type) {
+      if (type === 'best') {
+        initialArr = [10, 20, 30, 40, 50, 60];
+        document.getElementById('customInput').value = initialArr.join(', ');
+        resetSort('Loaded Best Case (Already Sorted). Watch how comparisons still reach 15 even with 0 swaps!');
+      } else if (type === 'worst') {
+        initialArr = [60, 50, 40, 30, 20, 10];
+        document.getElementById('customInput').value = initialArr.join(', ');
+        resetSort('Loaded Worst Case (Reverse Sorted). Every single comparison triggers a swap (15 comparisons, 15 swaps).');
+      }
+    }
+
+    function loadCustomArray() {
+      const raw = document.getElementById('customInput').value;
+      const parsed = raw
+        .split(',')
+        .map(s => Number(s.trim()))
+        .filter(n => !Number.isNaN(n) && Number.isFinite(n));
+
+      if (parsed.length < 2) {
+        setStatus('Please enter at least 2 valid numbers separated by commas.');
+        return;
+      }
+      initialArr = parsed.slice(0, 15);
+      resetSort();
+    }
+
+    function randomArray() {
+      const count = 6;
+      initialArr = Array.from({ length: count }, () => Math.floor(Math.random() * 90) + 10);
+      document.getElementById('customInput').value = initialArr.join(', ');
+      resetSort();
+    }
+
+    render();
+  </script>
+</body>
+</html>
