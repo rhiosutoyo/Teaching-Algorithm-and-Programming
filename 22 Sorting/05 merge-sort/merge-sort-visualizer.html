@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merge Sort Visualizer — COMP6047001</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #162032;
+      --muted: #526075;
+      --border: #dce3ee;
+      --accent: #1d4ed8;
+      --accent-soft: #dbeafe;
+      --compare: #d97706;
+      --compare-soft: #fef3c7;
+      --write: #059669;
+      --write-soft: #d1fae5;
+      --temp: #0891b2;
+      --temp-soft: #cffafe;
+      --sorted: #4f46e5;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+    }
+
+    header.course-header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 6px solid var(--accent);
+      border-radius: 10px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .header-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      max-height: 92px;
+      width: auto;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .course-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 24px;
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .course-meta strong {
+      color: var(--text);
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.55rem;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .controls-row:last-child {
+      margin-bottom: 0;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: #1e40af;
+    }
+
+    button.preset-best {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+
+    button.preset-worst {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+    label.inline-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-left: auto;
+    }
+
+    input[type="text"] {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.88rem;
+      min-width: 220px;
+      flex: 1;
+      max-width: 340px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .metric-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .metric-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .metric-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .metric-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .stage-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .pointer-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .badge.active {
+      background: var(--temp-soft);
+      border-color: #67e8f9;
+      color: #155e75;
+    }
+
+    .bars-stage {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 10px;
+      min-height: 225px;
+      padding: 20px 12px 10px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      background: #fafcff;
+    }
+
+    .bar-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      max-width: 72px;
+    }
+
+    .bar {
+      width: 100%;
+      border-radius: 6px 6px 0 0;
+      background: var(--accent);
+      transition: height 0.18s ease, background-color 0.18s ease;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding-top: 5px;
+    }
+
+    .bar.left-half {
+      background: #2563eb;
+    }
+
+    .bar.right-half {
+      background: #6366f1;
+    }
+
+    .bar.comparing {
+      background: var(--compare);
+    }
+
+    .bar.writing {
+      background: var(--write);
+    }
+
+    .bar.done {
+      background: var(--sorted);
+    }
+
+    .bar-index {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .pointer-tag {
+      min-height: 18px;
+      margin-top: 2px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #0f172a;
+    }
+
+    .temp-section {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .temp-grid {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px;
+      border: 1px dashed #99f6e4;
+      border-radius: 10px;
+      background: #f0fdfa;
+    }
+
+    .temp-cell-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      max-width: 72px;
+    }
+
+    .temp-cell {
+      width: 100%;
+      height: 44px;
+      border-radius: 7px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--muted);
+      transition: all 0.18s ease;
+    }
+
+    .temp-cell.in-range {
+      border-color: var(--temp);
+      background: #ecfeff;
+    }
+
+    .temp-cell.filled {
+      border-color: var(--temp);
+      background: var(--temp);
+      color: #ffffff;
+    }
+
+    .temp-cell.just-written {
+      border-color: var(--write);
+      background: var(--write);
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    .temp-cell.copying-back {
+      border-color: #7c3aed;
+      background: #ede9fe;
+      color: #5b21b6;
+    }
+
+    .status-box {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: #1e3a8a;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .insight-note {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--compare-soft);
+      color: #78350f;
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 640px) {
+      header.course-header {
+        flex-direction: column-reverse;
+        align-items: flex-start;
+      }
+
+      .brand-logo {
+        max-height: 70px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="course-header">
+      <div class="header-content">
+        <h1>Interactive Merge Sort Visualizer</h1>
+        <div class="course-meta">
+          <span><strong>Subject:</strong> COMP6047001 - Algorithm and Programming</span>
+          <span><strong>Lecturer:</strong> Dr. Rhio Sutoyo S.Kom., M.Sc.</span>
+        </div>
+        <p class="subtitle">Trace divide-and-conquer splitting, two-pointer merging into <code>temp[]</code>, and copy-back into <code>arr[]</code>.</p>
+      </div>
+      <img
+        src="Logo-BINUS-University---Color.png"
+        alt="BINUS University Logo"
+        class="brand-logo"
+      />
+    </header>
+
+    <section class="panel">
+      <div class="controls-row">
+        <button id="btnBack">Step Backward</button>
+        <button id="btnStep" class="primary">Step Forward</button>
+        <button id="btnPlay">Auto Play</button>
+        <button id="btnReset">Reset Array</button>
+        <label class="inline-control">
+          Speed:
+          <input id="speedRange" type="range" min="80" max="900" step="20" value="420" />
+          <span id="speedLabel">420 ms</span>
+        </label>
+      </div>
+
+      <div class="controls-row">
+        <button id="btnBest" class="preset-best">Best Case (Already Sorted)</button>
+        <button id="btnWorst" class="preset-worst">Worst Case (Reverse Sorted)</button>
+        <button id="btnRandom">Random Array</button>
+        <input id="customInput" type="text" placeholder="Custom numbers, e.g. 38, 27, 43, 3, 9, 82, 10" />
+        <button id="btnApply">Load Custom</button>
+      </div>
+    </section>
+
+    <section class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">Array Size (n)</div>
+        <div id="metricN" class="metric-value">8</div>
+        <div class="metric-sub">Target order: ~n log₂(n)</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Comparisons</div>
+        <div id="metricComparisons" class="metric-value">0</div>
+        <div class="metric-sub">arr[i] &lt;= arr[j] checks</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Temp Writes</div>
+        <div id="metricTempWrites" class="metric-value">0</div>
+        <div class="metric-sub">Writes into temp[k]</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Array Copy-Backs</div>
+        <div id="metricWrites" class="metric-value">0</div>
+        <div class="metric-sub">arr[idx] = temp[idx]</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Merge Calls</div>
+        <div id="metricMerges" class="metric-value">0</div>
+        <div class="metric-sub">Bottom-up combine steps</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="stage-header">
+        <span class="stage-title">Main Array: <code>arr[0..n-1]</code></span>
+        <div id="pointerBadges" class="pointer-badges">
+          <span class="badge">left: -</span>
+          <span class="badge">mid: -</span>
+          <span class="badge">right: -</span>
+          <span class="badge">i: -</span>
+          <span class="badge">j: -</span>
+          <span class="badge">k: -</span>
+        </div>
+      </div>
+
+      <div id="barsStage" class="bars-stage"></div>
+
+      <div class="temp-section">
+        <div class="stage-header">
+          <span class="stage-title">Temporary Scratch Buffer: <code>temp[left..right]</code></span>
+          <span style="font-size:0.82rem; color:var(--muted);">Stores merged slice before copying back to <code>arr[]</code></span>
+        </div>
+        <div id="tempStage" class="temp-grid"></div>
+      </div>
+
+      <div class="legend">
+        <span><i class="swatch" style="background:#2563eb;"></i>Left Half [left..mid]</span>
+        <span><i class="swatch" style="background:#6366f1;"></i>Right Half [mid+1..right]</span>
+        <span><i class="swatch" style="background:#d97706;"></i>Comparing arr[i] vs arr[j]</span>
+        <span><i class="swatch" style="background:#0891b2;"></i>Stored in temp[k]</span>
+        <span><i class="swatch" style="background:#059669;"></i>Active Write / Copy-Back</span>
+        <span><i class="swatch" style="background:#4f46e5;"></i>Sorted Complete</span>
+      </div>
+
+      <div id="statusBox" class="status-box">Ready. Click "Step Forward" or "Auto Play" to trace Merge Sort.</div>
+
+      <div class="insight-note">
+        <strong>Teaching Insight (Best vs. Worst Case):</strong> Even on an already sorted array, Merge Sort still splits down to subarrays of size 1, compares <code>arr[i] &lt;= arr[j]</code> into <code>temp[k]</code>, and copies <code>temp[left..right]</code> back to <code>arr[]</code>—keeping comparisons near <em>n log₂(n)</em> and memory copies identical across inputs.
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const BEST_CASE = [10, 20, 30, 40, 50, 60, 70, 80];
+    const WORST_CASE = [80, 70, 60, 50, 40, 30, 20, 10];
+
+    let baseArray = [...BEST_CASE];
+    let steps = [];
+    let currentStep = 0;
+    let timerId = null;
+
+    const barsStage = document.getElementById("barsStage");
+    const tempStage = document.getElementById("tempStage");
+    const pointerBadges = document.getElementById("pointerBadges");
+    const statusBox = document.getElementById("statusBox");
+    const metricN = document.getElementById("metricN");
+    const metricComparisons = document.getElementById("metricComparisons");
+    const metricTempWrites = document.getElementById("metricTempWrites");
+    const metricWrites = document.getElementById("metricWrites");
+    const metricMerges = document.getElementById("metricMerges");
+    const speedRange = document.getElementById("speedRange");
+    const speedLabel = document.getElementById("speedLabel");
+    const customInput = document.getElementById("customInput");
+
+    function buildMergeSortSteps(inputArr) {
+      const n = inputArr.length;
+      const arr = [...inputArr];
+      const temp = Array(n).fill(null);
+      const recorded = [];
+      let comparisons = 0;
+      let tempWrites = 0;
+      let writes = 0;
+      let merges = 0;
+
+      function snapshot(options) {
+        const {
+          message,
+          range = null,
+          comparing = [],
+          writingArrIdx = null,
+          writingTempIdx = null,
+          copyingTempIdx = null,
+          pointers = {},
+          finished = false
+        } = options;
+
+        recorded.push({
+          arr: [...arr],
+          temp: [...temp],
+          message,
+          range,
+          comparing,
+          writingArrIdx,
+          writingTempIdx,
+          copyingTempIdx,
+          pointers,
+          finished,
+          comparisons,
+          tempWrites,
+          writes,
+          merges
+        });
+      }
+
+      snapshot({
+        message: "Initial array loaded. Recursion splits ranges down to size 1 before merging."
+      });
+
+      function merge(left, mid, right) {
+        merges += 1;
+        for (let idx = 0; idx < n; idx += 1) {
+          temp[idx] = null;
+        }
+
+        let i = left;
+        let j = mid + 1;
+        let k = left;
+
+        snapshot({
+          message: `Start merge(arr, left=${left}, mid=${mid}, right=${right}). Pointers initialized: i=${i}, j=${j}, k=${k}.`,
+          range: { left, mid, right },
+          pointers: { left, mid, right, i, j, k }
+        });
+
+        while (i <= mid && j <= right) {
+          comparisons += 1;
+          snapshot({
+            message: `Compare arr[i=${i}] (${arr[i]}) <= arr[j=${j}] (${arr[j]}).`,
+            range: { left, mid, right },
+            comparing: [i, j],
+            pointers: { left, mid, right, i, j, k }
+          });
+
+          if (arr[i] <= arr[j]) {
+            temp[k] = arr[i];
+            tempWrites += 1;
+            const placedK = k;
+            const fromI = i;
+            i += 1;
+            k += 1;
+            snapshot({
+              message: `True (${arr[fromI]} <= ${arr[j]}): copy arr[${fromI}] = ${temp[placedK]} into temp[${placedK}]. Advance i→${i}, k→${k}.`,
+              range: { left, mid, right },
+              writingTempIdx: placedK,
+              pointers: { left, mid, right, i, j, k }
+            });
+          } else {
+            temp[k] = arr[j];
+            tempWrites += 1;
+            const placedK = k;
+            const fromJ = j;
+            j += 1;
+            k += 1;
+            snapshot({
+              message: `False (${arr[i]} > ${arr[fromJ]}): copy arr[${fromJ}] = ${temp[placedK]} into temp[${placedK}]. Advance j→${j}, k→${k}.`,
+              range: { left, mid, right },
+              writingTempIdx: placedK,
+              pointers: { left, mid, right, i, j, k }
+            });
+          }
+        }
+
+        while (i <= mid) {
+          temp[k] = arr[i];
+          tempWrites += 1;
+          const placedK = k;
+          const fromI = i;
+          i += 1;
+          k += 1;
+          snapshot({
+            message: `Right half exhausted (j > ${right}): drain leftover arr[${fromI}] = ${temp[placedK]} into temp[${placedK}].`,
+            range: { left, mid, right },
+            writingTempIdx: placedK,
+            pointers: { left, mid, right, i, j, k }
+          });
+        }
+
+        while (j <= right) {
+          temp[k] = arr[j];
+          tempWrites += 1;
+          const placedK = k;
+          const fromJ = j;
+          j += 1;
+          k += 1;
+          snapshot({
+            message: `Left half exhausted (i > ${mid}): drain leftover arr[${fromJ}] = ${temp[placedK]} into temp[${placedK}].`,
+            range: { left, mid, right },
+            writingTempIdx: placedK,
+            pointers: { left, mid, right, i, j, k }
+          });
+        }
+
+        for (let idx = left; idx <= right; idx += 1) {
+          arr[idx] = temp[idx];
+          writes += 1;
+          snapshot({
+            message: `Copy back: arr[${idx}] = temp[${idx}] (${temp[idx]}).`,
+            range: { left, mid, right },
+            writingArrIdx: idx,
+            copyingTempIdx: idx,
+            pointers: { left, mid, right, idx }
+          });
+        }
+      }
+
+      function mergeSort(left, right) {
+        if (left >= right) {
+          return;
+        }
+        const mid = left + Math.floor((right - left) / 2);
+        mergeSort(left, mid);
+        mergeSort(mid + 1, right);
+        merge(left, mid, right);
+      }
+
+      mergeSort(0, n - 1);
+
+      for (let idx = 0; idx < n; idx += 1) {
+        temp[idx] = null;
+      }
+
+      snapshot({
+        message: "Sorting complete! All merged ranges have been copied back into arr[].",
+        finished: true
+      });
+
+      return recorded;
+    }
+
+    function renderPointerBadges(pointers) {
+      const keys = ["left", "mid", "right", "i", "j", "k"];
+      pointerBadges.innerHTML = keys
+        .map((key) => {
+          const val = pointers && pointers[key] !== undefined ? pointers[key] : "-";
+          const cls = val !== "-" ? "badge active" : "badge";
+          return `<span class="${cls}">${key}: ${val}</span>`;
+        })
+        .join("");
+    }
+
+    function renderStep() {
+      const s = steps[currentStep];
+      if (!s) return;
+
+      metricN.textContent = String(s.arr.length);
+      metricComparisons.textContent = String(s.comparisons);
+      metricTempWrites.textContent = String(s.tempWrites);
+      metricWrites.textContent = String(s.writes);
+      metricMerges.textContent = String(s.merges);
+      statusBox.textContent = s.message;
+      renderPointerBadges(s.pointers);
+
+      const maxVal = Math.max(...s.arr, 1);
+      barsStage.innerHTML = "";
+      tempStage.innerHTML = "";
+
+      s.arr.forEach((val, idx) => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "bar-item";
+
+        const bar = document.createElement("div");
+        bar.className = "bar";
+        const heightPx = Math.max(28, Math.round((val / maxVal) * 175));
+        bar.style.height = `${heightPx}px`;
+        bar.textContent = String(val);
+
+        if (s.finished) {
+          bar.classList.add("done");
+        } else if (s.writingArrIdx === idx) {
+          bar.classList.add("writing");
+        } else if (s.comparing.includes(idx)) {
+          bar.classList.add("comparing");
+        } else if (s.range) {
+          if (idx >= s.range.left && idx <= s.range.mid) {
+            bar.classList.add("left-half");
+          } else if (idx >= s.range.mid + 1 && idx <= s.range.right) {
+            bar.classList.add("right-half");
+          }
+        }
+
+        const idxLabel = document.createElement("div");
+        idxLabel.className = "bar-index";
+        idxLabel.textContent = `[${idx}]`;
+
+        const tags = [];
+        if (s.pointers) {
+          if (s.pointers.i === idx) tags.push("i");
+          if (s.pointers.j === idx) tags.push("j");
+          if (s.pointers.idx === idx) tags.push("idx");
+        }
+        const pointerTag = document.createElement("div");
+        pointerTag.className = "pointer-tag";
+        pointerTag.textContent = tags.length ? `↑ ${tags.join(",")}` : "";
+
+        wrapper.appendChild(bar);
+        wrapper.appendChild(idxLabel);
+        wrapper.appendChild(pointerTag);
+        barsStage.appendChild(wrapper);
+
+        /* Render corresponding temp[idx] cell */
+        const tempWrap = document.createElement("div");
+        tempWrap.className = "temp-cell-wrap";
+
+        const tempCell = document.createElement("div");
+        tempCell.className = "temp-cell";
+        const tempVal = s.temp[idx];
+        const inActiveSlice = s.range && idx >= s.range.left && idx <= s.range.right;
+
+        if (s.writingTempIdx === idx) {
+          tempCell.classList.add("just-written");
+        } else if (s.copyingTempIdx === idx) {
+          tempCell.classList.add("copying-back");
+        } else if (tempVal !== null) {
+          tempCell.classList.add("filled");
+        } else if (inActiveSlice) {
+          tempCell.classList.add("in-range");
+        }
+
+        tempCell.textContent = tempVal !== null ? String(tempVal) : "·";
+
+        const tempIdxLabel = document.createElement("div");
+        tempIdxLabel.className = "bar-index";
+        tempIdxLabel.textContent = `temp[${idx}]`;
+
+        const tempPointerTag = document.createElement("div");
+        tempPointerTag.className = "pointer-tag";
+        if (s.pointers && s.pointers.k === idx) {
+          tempPointerTag.textContent = "↑ k";
+        } else if (s.pointers && s.pointers.idx === idx) {
+          tempPointerTag.textContent = "↑ idx";
+        }
+
+        tempWrap.appendChild(tempCell);
+        tempWrap.appendChild(tempIdxLabel);
+        tempWrap.appendChild(tempPointerTag);
+        tempStage.appendChild(tempWrap);
+      });
+
+      document.getElementById("btnBack").disabled = currentStep <= 0;
+      document.getElementById("btnStep").disabled = currentStep >= steps.length - 1;
+    }
+
+    function stopAutoPlay() {
+      if (timerId !== null) {
+        clearInterval(timerId);
+        timerId = null;
+        document.getElementById("btnPlay").textContent = "Auto Play";
+      }
+    }
+
+    function loadArray(newArr) {
+      stopAutoPlay();
+      baseArray = [...newArr];
+      steps = buildMergeSortSteps(baseArray);
+      currentStep = 0;
+      renderStep();
+    }
+
+    document.getElementById("btnBack").addEventListener("click", () => {
+      stopAutoPlay();
+      if (currentStep > 0) {
+        currentStep -= 1;
+        renderStep();
+      }
+    });
+
+    document.getElementById("btnStep").addEventListener("click", () => {
+      stopAutoPlay();
+      if (currentStep < steps.length - 1) {
+        currentStep += 1;
+        renderStep();
+      }
+    });
+
+    document.getElementById("btnPlay").addEventListener("click", () => {
+      if (timerId !== null) {
+        stopAutoPlay();
+        return;
+      }
+      if (currentStep >= steps.length - 1) {
+        currentStep = 0;
+        renderStep();
+      }
+      document.getElementById("btnPlay").textContent = "Pause";
+      timerId = setInterval(() => {
+        if (currentStep < steps.length - 1) {
+          currentStep += 1;
+          renderStep();
+        } else {
+          stopAutoPlay();
+        }
+      }, Number(speedRange.value));
+    });
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      loadArray(baseArray);
+    });
+
+    document.getElementById("btnBest").addEventListener("click", () => {
+      loadArray(BEST_CASE);
+    });
+
+    document.getElementById("btnWorst").addEventListener("click", () => {
+      loadArray(WORST_CASE);
+    });
+
+    document.getElementById("btnRandom").addEventListener("click", () => {
+      const randArr = Array.from({ length: 8 }, () => Math.floor(Math.random() * 85) + 10);
+      loadArray(randArr);
+    });
+
+    document.getElementById("btnApply").addEventListener("click", () => {
+      const parsed = customInput.value
+        .split(",")
+        .map((part) => Number(part.trim()))
+        .filter((num) => Number.isFinite(num) && num > 0);
+      if (parsed.length >= 2 && parsed.length <= 20) {
+        loadArray(parsed);
+      } else {
+        statusBox.textContent = "Enter 2 to 20 positive numbers separated by commas.";
+      }
+    });
+
+    speedRange.addEventListener("input", () => {
+      speedLabel.textContent = `${speedRange.value} ms`;
+      if (timerId !== null) {
+        stopAutoPlay();
+        document.getElementById("btnPlay").click();
+      }
+    });
+
+    loadArray(BEST_CASE);
+  </script>
+</body>
+</html>
